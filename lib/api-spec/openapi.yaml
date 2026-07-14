@@ -3,13 +3,21 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LexAI API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User onboarding and profile
+  - name: lawyers
+    description: Lawyer directory
+  - name: intake
+    description: AI legal intake assistant
+  - name: matches
+    description: Founder-lawyer matching engine
 paths:
   /healthz:
     get:
@@ -24,6 +32,294 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get the current authenticated user
+      description: Returns null-ish empty profile fields if the user hasn't onboarded yet.
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /users/onboard:
+    post:
+      operationId: onboardUser
+      tags: [users]
+      summary: Complete role-based onboarding for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardInput"
+      responses:
+        "200":
+          description: Onboarded user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /lawyers:
+    get:
+      operationId: listLawyers
+      tags: [lawyers]
+      summary: Browse the verified lawyer directory
+      parameters:
+        - name: practiceArea
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/PracticeArea"
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of lawyers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LawyerSummary"
+
+  /lawyers/me:
+    get:
+      operationId: getMyLawyerProfile
+      tags: [lawyers]
+      summary: Get the current user's lawyer profile
+      responses:
+        "200":
+          description: Lawyer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LawyerSummary"
+        "404":
+          description: No lawyer profile yet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateMyLawyerProfile
+      tags: [lawyers]
+      summary: Update the current user's lawyer profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LawyerProfileUpdate"
+      responses:
+        "200":
+          description: Updated lawyer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LawyerSummary"
+
+  /lawyers/{userId}:
+    get:
+      operationId: getLawyer
+      tags: [lawyers]
+      summary: Get a single lawyer's public profile
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lawyer profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LawyerSummary"
+        "404":
+          description: Lawyer not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /intake/conversations:
+    get:
+      operationId: listIntakeConversations
+      tags: [intake]
+      summary: List the current founder's intake conversations
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/IntakeConversation"
+    post:
+      operationId: createIntakeConversation
+      tags: [intake]
+      summary: Start a new intake conversation
+      responses:
+        "201":
+          description: Created conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeConversation"
+
+  /intake/conversations/{id}:
+    get:
+      operationId: getIntakeConversation
+      tags: [intake]
+      summary: Get a conversation with its full message history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeConversationDetail"
+        "404":
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /intake/conversations/{id}/messages:
+    post:
+      operationId: sendIntakeMessage
+      tags: [intake]
+      summary: Send a founder message and get the AI assistant's triage reply
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntakeMessageInput"
+      responses:
+        "200":
+          description: The new message pair and updated conversation triage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IntakeMessageResult"
+        "404":
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: AI assistant is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List the current founder's suggested/accepted matches
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/generate:
+    post:
+      operationId: generateMatches
+      tags: [matches]
+      summary: Score and rank verified lawyers for a given intake conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchGenerateInput"
+      responses:
+        "200":
+          description: Ranked matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{id}:
+    patch:
+      operationId: updateMatchStatus
+      tags: [matches]
+      summary: Accept or decline a suggested match
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchStatusUpdate"
+      responses:
+        "200":
+          description: Updated match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+        "404":
+          description: Match not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +330,310 @@ components:
       required:
         - status
 
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    UserRole:
+      type: string
+      enum: [founder, lawyer, admin]
+
+    PracticeArea:
+      type: string
+      enum:
+        - contracts
+        - intellectual_property
+        - employment
+        - corporate_formation
+        - compliance
+        - disputes
+        - real_estate
+        - tax
+        - other
+
+    RiskLevel:
+      type: string
+      enum: [low, medium, high]
+
+    MatchStatus:
+      type: string
+      enum: [suggested, accepted, declined]
+
+    FounderProfile:
+      type: object
+      required: [companyName, industry, stage]
+      properties:
+        companyName:
+          type: string
+        industry:
+          type: string
+        stage:
+          type: string
+        budgetMin:
+          type: ["number", "null"]
+        budgetMax:
+          type: ["number", "null"]
+
+    FounderProfileInput:
+      type: object
+      required: [companyName, industry, stage]
+      properties:
+        companyName:
+          type: string
+          minLength: 1
+        industry:
+          type: string
+          minLength: 1
+        stage:
+          type: string
+          minLength: 1
+        budgetMin:
+          type: ["number", "null"]
+        budgetMax:
+          type: ["number", "null"]
+
+    LawyerProfileInput:
+      type: object
+      required: [barNumber, state, practiceAreas, yearsExperience, rateMin, rateMax, bio]
+      properties:
+        barNumber:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        practiceAreas:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeArea"
+          minItems: 1
+        yearsExperience:
+          type: integer
+          minimum: 0
+        rateMin:
+          type: number
+          minimum: 0
+        rateMax:
+          type: number
+          minimum: 0
+        bio:
+          type: string
+          minLength: 1
+        photoUrl:
+          type: ["string", "null"]
+
+    LawyerProfileUpdate:
+      type: object
+      properties:
+        barNumber:
+          type: string
+        state:
+          type: string
+        practiceAreas:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeArea"
+        yearsExperience:
+          type: integer
+          minimum: 0
+        rateMin:
+          type: number
+          minimum: 0
+        rateMax:
+          type: number
+          minimum: 0
+        bio:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+
+    LawyerSummary:
+      type: object
+      required:
+        - userId
+        - name
+        - state
+        - practiceAreas
+        - yearsExperience
+        - rateMin
+        - rateMax
+        - bio
+        - verified
+        - ratingAvg
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        state:
+          type: string
+        practiceAreas:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeArea"
+        yearsExperience:
+          type: integer
+        rateMin:
+          type: number
+        rateMax:
+          type: number
+        bio:
+          type: string
+        verified:
+          type: boolean
+        ratingAvg:
+          type: number
+
+    OnboardInput:
+      type: object
+      required: [role, name]
+      properties:
+        role:
+          $ref: "#/components/schemas/UserRole"
+        name:
+          type: string
+          minLength: 1
+        founderProfile:
+          oneOf:
+            - $ref: "#/components/schemas/FounderProfileInput"
+            - type: "null"
+        lawyerProfile:
+          oneOf:
+            - $ref: "#/components/schemas/LawyerProfileInput"
+            - type: "null"
+
+    CurrentUser:
+      type: object
+      required: [id, email, name, role]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          oneOf:
+            - $ref: "#/components/schemas/UserRole"
+            - type: "null"
+        founderProfile:
+          oneOf:
+            - $ref: "#/components/schemas/FounderProfile"
+            - type: "null"
+        lawyerProfile:
+          oneOf:
+            - $ref: "#/components/schemas/LawyerSummary"
+            - type: "null"
+
+    IntakeConversation:
+      type: object
+      required: [id, founderId, categoryTags, riskLevel, createdAt]
+      properties:
+        id:
+          type: integer
+        founderId:
+          type: string
+        title:
+          type: ["string", "null"]
+        categoryTags:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeArea"
+        riskLevel:
+          oneOf:
+            - $ref: "#/components/schemas/RiskLevel"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+
+    IntakeMessageRole:
+      type: string
+      enum: [user, assistant]
+
+    IntakeMessage:
+      type: object
+      required: [id, conversationId, role, content, createdAt]
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        role:
+          $ref: "#/components/schemas/IntakeMessageRole"
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    IntakeConversationDetail:
+      type: object
+      required: [conversation, messages]
+      properties:
+        conversation:
+          $ref: "#/components/schemas/IntakeConversation"
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntakeMessage"
+
+    IntakeMessageInput:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: string
+          minLength: 1
+
+    IntakeMessageResult:
+      type: object
+      required: [conversation, userMessage, assistantMessage]
+      properties:
+        conversation:
+          $ref: "#/components/schemas/IntakeConversation"
+        userMessage:
+          $ref: "#/components/schemas/IntakeMessage"
+        assistantMessage:
+          $ref: "#/components/schemas/IntakeMessage"
+
+    Match:
+      type: object
+      required: [id, founderId, lawyerId, status, score, createdAt, lawyer]
+      properties:
+        id:
+          type: integer
+        founderId:
+          type: string
+        lawyerId:
+          type: string
+        conversationId:
+          type: ["integer", "null"]
+        status:
+          $ref: "#/components/schemas/MatchStatus"
+        score:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+        lawyer:
+          $ref: "#/components/schemas/LawyerSummary"
+
+    MatchGenerateInput:
+      type: object
+      required: [conversationId]
+      properties:
+        conversationId:
+          type: integer
+
+    MatchStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          $ref: "#/components/schemas/MatchStatus"

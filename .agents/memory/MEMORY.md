@@ -1,0 +1,1 @@
+- [LexAI AI provider](lexai-ai-provider.md) — user declined Anthropic upgrade and both Anthropic/OpenAI key requests; intake assistant is coded to require OPENAI_API_KEY and fail with a clear 503 otherwise, not fake replies.

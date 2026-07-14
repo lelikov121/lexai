@@ -1,0 +1,114 @@
+1. Project Overview
+Build LexAI, a two-sided legal marketplace platform that connects startup founders/small business owners with vetted attorneys through AI-driven diagnostics, intelligent lawyer matching, and automated legal document generation.
+Tagline: "Uniting founders and lawyers to transform legal barriers into the foundation for innovation."
+Two user types:
+Founders — describe a legal issue, get free AI triage, generate documents, get matched to attorneys, pay via fixed-fee or subscription.
+Lawyers — create a profile, get matched to qualified leads, manage clients, get paid, pay a platform subscription for visibility.
+Brand direction: dark navy/black backgrounds with teal-to-blue gradients, clean sans-serif type (similar to the attached pitch deck), scales of justice / hexagon logo mark, gold/yellow accent for CTAs.
+
+2. Tech Stack (recommended defaults — feel free to substitute if the tool has strong opinions)
+Frontend: Next.js 14 (App Router) + TypeScript + Tailwind CSS + shadcn/ui
+Backend: Next.js API routes (or a separate Node/Express service if the tool prefers)
+Database: PostgreSQL (via Supabase or Neon) + Prisma ORM
+Auth: Supabase Auth or Clerk — email/password + Google OAuth, with two roles: founder, lawyer, admin
+AI: Anthropic Claude API (or OpenAI) for the legal-intake chatbot and document drafting assistance
+Payments: Stripe — one-time payments (fixed-fee packages) + subscriptions (SaaS plans) + Stripe Connect (to pay out lawyers on marketplace transactions)
+File storage: Supabase Storage or S3 (for generated documents, uploaded ID/bar credentials)
+Email: Resend or SendGrid (notifications, magic links)
+Deployment: Vercel (frontend/API) + hosted Postgres
+
+3. Core Features — Build in This Order
+Phase 1: Foundation (MVP core)
+Auth & onboarding
+
+
+Sign up as Founder or Lawyer, role selection at signup.
+Founder onboarding: name, company, industry, business stage.
+Lawyer onboarding: name, bar number + state, practice areas, years of experience, hourly/flat rate ranges, short bio, photo upload. Set verified: false until manually approved by admin.
+AI Legal Intake Assistant (the core differentiator)
+
+
+Chat interface where a founder describes their issue in plain language (e.g., "My client hasn't paid me").
+Call the Claude API with a system prompt that:
+Classifies the legal category (contracts, IP, employment, corporate formation, compliance, disputes, etc.)
+Flags urgency/risk level and produces a short risk assessment (what could go wrong if this isn't addressed)
+Suggests next steps in plain language
+Always includes a disclaimer that this is general information, not legal advice, and does not create an attorney-client relationship
+Store the conversation and extracted category/tags against the founder's profile — this is what feeds the matching engine later.
+This flow should be free and not gated behind payment.
+Persistent founder memory: once a founder fills in business details once (entity type, state, industry, prior filings, etc.), save it to their profile so future intake sessions and document generation auto-populate from it instead of re-asking. This is a headline feature from the pitch ("his info is already securely saved through cloud memory") — build the founder profile as a structured, reusable record from day one, not just a chat log.
+Lawyer directory + matching engine
+
+
+Lawyer profile pages: photo, bar-verified badge, practice areas, rate range, rating, response time, bio.
+"Compatibility Engine": given a founder's intake tags/budget/industry, score and rank lawyers by practice-area match, price fit, and availability. (Start with a simple weighted scoring function — you don't need ML for v1.)
+Founder can browse ranked matches or search/filter manually.
+Document automation
+
+
+Library of templates (start with 3–5: NDA, employment offer letter, freelancer/contractor agreement, basic services contract, LLC formation checklist).
+Questionnaire UI that fills in a template via merge fields, auto-populated from the founder's saved profile where possible.
+Output as a downloadable PDF/DOCX.
+Option to "Send for attorney review" which creates a task assigned to a matched lawyer, with a review/edit/approve action (single click "approve" if no edits needed).
+Adaptive templates per lawyer (v2/stretch goal, not MVP): the pitch describes templates that adapt to each lawyer's preferred language, clause style, and terminology based on their past edits. For a real build, don't try to "learn writing style" with a black-box model in v1 — instead let each lawyer save their own edited version of a template as their personal default, and pre-select that version automatically the next time that lawyer is matched on a similar document type. That delivers the same user-facing benefit (personalized templates, less repetitive editing) with a much simpler and more explainable implementation.
+Messaging
+
+
+Simple in-app thread between founder and lawyer once matched, with file attachments.
+Dashboards
+
+
+Founder dashboard: active matters, documents, messages, billing.
+Lawyer dashboard: incoming leads, active clients, earnings, subscription status.
+Admin dashboard: approve/reject lawyer applications, view all users, view transactions.
+Phase 2: Monetization
+Stripe integration
+
+
+Fixed-fee packages (e.g., $300 LLC formation, $150 contract review, $500 IP filing) — one-time Stripe Checkout.
+Founder subscription plans ($0 free tier / $99 / $199 per month) gating unlimited AI queries + discounted consults.
+Lawyer subscription plans ($99–$299/month) for enhanced visibility/analytics.
+Marketplace transaction fee (10–20%) taken automatically via Stripe Connect when a lawyer is paid through the platform.
+Escrow-style holding (mentioned in the pitch): for fixed-fee matters, hold the founder's payment in a pending state via Stripe (funds captured but payout to the lawyer withheld) until the deliverable is marked complete/approved by the founder. Stripe Connect supports this via delayed transfers — you don't need a separate escrow provider for v1.
+Reviews & ratings — founders rate lawyers after a completed matter.
+
+
+Phase 3: Polish
+Notifications (email + in-app) for new leads, messages, document-ready, payment events.
+Analytics for lawyers (response time, conversion rate, earnings over time).
+Admin content moderation and dispute flagging.
+Landing page matching the pitch deck's visual style, with separate "For Founders" / "For Lawyers" entry points, and a pricing page.
+
+4. Data Model (starting point — adjust as needed)
+User (id, email, role[founder|lawyer|admin], name, created_at)
+FounderProfile (user_id, company_name, industry, stage)
+LawyerProfile (user_id, bar_number, state, practice_areas[], rate_min, rate_max, bio, verified, rating_avg)
+IntakeConversation (id, founder_id, messages[jsonb], category_tags[], risk_level, created_at)
+Match (id, founder_id, lawyer_id, status[suggested|accepted|declined], score)
+Document (id, founder_id, template_id, filled_fields[jsonb], file_url, status[draft|under_review|final])
+DocumentTemplate (id, name, category, fields[jsonb], body_template)
+Message (id, thread_id, sender_id, body, attachments[], created_at)
+Thread (id, founder_id, lawyer_id, matter_id)
+Payment (id, user_id, type[one_time|subscription|marketplace_fee], amount, stripe_id, status)
+Review (id, founder_id, lawyer_id, rating, comment)
+
+
+5. Non-Functional / Compliance Requirements (important — don't skip)
+Unauthorized Practice of Law (UPL): The AI assistant must never present itself as giving legal advice or forming an attorney-client relationship. Every AI response involving legal guidance must carry a visible disclaimer. Actual legal advice should only ever come from a licensed, verified attorney in the platform.
+Lawyer verification: Bar numbers should be checked (manually for MVP, or via a bar-association API later) before a lawyer profile goes live.
+Data privacy: Legal intake conversations are sensitive — encrypt at rest, restrict access to the founder and matched lawyer only, and include a privacy policy / terms of service page.
+Payments: Use Stripe test mode initially; don't hardcode secrets — use environment variables.
+
+6. Design Direction
+Clean geometric sans-serif (e.g., Inter or Söhne-style).
+Logo: hexagonal scale-of-justice icon (placeholder acceptable — actual brand asset can be swapped in later).
+Landing page sections: Hero → Problem stats → "What's Broken" 3-card grid → Solution 3-card grid → Comparison table vs. LegalZoom/Rocket Lawyer/UpCounsel → CTA footer with Founders/Lawyers/Community/Investors buttons.
+
+7. Deliverable for This Session
+Start with Phase 1, items 1–3 (auth, AI intake chat, lawyer directory/matching). Get that working end-to-end with a working AI call, seeded sample lawyer profiles, and a functional matching flow before moving to documents, messaging, and payments.
+Ask me for any API keys you need (Anthropic/OpenAI, Stripe, Supabase) rather than hardcoding placeholders that will break the build.
+
+8. Product Notes from the Pitch (for context, not literal build tasks)
+Speed target: the pitch's differentiating claim is turning a multi-week process into "under 48 hours" — worth surfacing as a visible status/timeline indicator in the founder dashboard (e.g., "Matched," "Documents drafted," "Attorney review," "Complete") so the speed is felt, not just claimed.
+Entity-selection accuracy: the pitch specifically calls out that competitors like Rocket Lawyer/LegalZoom default founders toward an S-corp when a C-corp may be more appropriate (or vice versa), creating downstream cleanup work for real attorneys. If you build an entity-formation intake flow, don't hardcode a default entity type — route that decision to attorney review rather than having the AI pick it, given the liability involved.
+Positioning language to reuse in UI copy: "LexAI isn't just an AI company — it's an accessibility company." Useful for empty-states, onboarding copy, and the landing page.
