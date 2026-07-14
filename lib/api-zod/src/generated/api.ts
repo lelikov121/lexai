@@ -407,3 +407,470 @@ export const UpdateMatchStatusResponse = zod.object({
 })
 
 
+/**
+ * @summary List available document templates
+ */
+export const ListDocumentTemplatesResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+})
+export const ListDocumentTemplatesResponse = zod.array(ListDocumentTemplatesResponseItem)
+
+
+/**
+ * @summary Get a single document template
+ */
+export const GetDocumentTemplateParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDocumentTemplateResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+})
+
+
+/**
+ * @summary List documents visible to the current user (own for founders, assigned for lawyers)
+ */
+export const ListDocumentsResponseItem = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "templateId": zod.number(),
+  "lawyerId": zod.string().nullable(),
+  "filledFields": zod.record(zod.string(), zod.string()),
+  "objectPath": zod.string().nullable(),
+  "status": zod.enum(['draft', 'under_review', 'final']),
+  "reviewNote": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "template": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+}),
+  "lawyer": zod.union([zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number()
+}),zod.null()]).optional()
+})
+export const ListDocumentsResponse = zod.array(ListDocumentsResponseItem)
+
+
+/**
+ * @summary Generate a document from a template and merge fields (founder only)
+ */
+export const CreateDocumentBody = zod.object({
+  "templateId": zod.number(),
+  "filledFields": zod.record(zod.string(), zod.string())
+})
+
+export const CreateDocumentResponse = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "templateId": zod.number(),
+  "lawyerId": zod.string().nullable(),
+  "filledFields": zod.record(zod.string(), zod.string()),
+  "objectPath": zod.string().nullable(),
+  "status": zod.enum(['draft', 'under_review', 'final']),
+  "reviewNote": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "template": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+}),
+  "lawyer": zod.union([zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number()
+}),zod.null()]).optional()
+})
+
+
+/**
+ * @summary Get a single document
+ */
+export const GetDocumentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDocumentResponse = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "templateId": zod.number(),
+  "lawyerId": zod.string().nullable(),
+  "filledFields": zod.record(zod.string(), zod.string()),
+  "objectPath": zod.string().nullable(),
+  "status": zod.enum(['draft', 'under_review', 'final']),
+  "reviewNote": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "template": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+}),
+  "lawyer": zod.union([zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number()
+}),zod.null()]).optional()
+})
+
+
+/**
+ * @summary Edit merge fields (founder) or review/approve (assigned lawyer)
+ */
+export const UpdateDocumentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const UpdateDocumentBody = zod.object({
+  "filledFields": zod.record(zod.string(), zod.string()).optional(),
+  "status": zod.enum(['draft', 'under_review', 'final']).optional(),
+  "reviewNote": zod.string().nullish()
+})
+
+export const UpdateDocumentResponse = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "templateId": zod.number(),
+  "lawyerId": zod.string().nullable(),
+  "filledFields": zod.record(zod.string(), zod.string()),
+  "objectPath": zod.string().nullable(),
+  "status": zod.enum(['draft', 'under_review', 'final']),
+  "reviewNote": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "template": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+}),
+  "lawyer": zod.union([zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number()
+}),zod.null()]).optional()
+})
+
+
+/**
+ * @summary Assign a draft document to a matched lawyer for review
+ */
+export const SubmitDocumentForReviewParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SubmitDocumentForReviewBody = zod.object({
+  "lawyerId": zod.string()
+})
+
+export const SubmitDocumentForReviewResponse = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "templateId": zod.number(),
+  "lawyerId": zod.string().nullable(),
+  "filledFields": zod.record(zod.string(), zod.string()),
+  "objectPath": zod.string().nullable(),
+  "status": zod.enum(['draft', 'under_review', 'final']),
+  "reviewNote": zod.string().nullable(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "template": zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "description": zod.string(),
+  "fields": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "type": zod.enum(['text', 'textarea', 'date', 'number']),
+  "required": zod.boolean(),
+  "placeholder": zod.string().nullish()
+}))
+}),
+  "lawyer": zod.union([zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number()
+}),zod.null()]).optional()
+})
+
+
+/**
+ * @summary List the current user's message threads
+ */
+export const ListThreadsResponseItem = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "lawyerId": zod.string(),
+  "matchId": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "counterpart": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.union([zod.enum(['founder', 'lawyer', 'admin']),zod.null()])
+})
+})
+export const ListThreadsResponse = zod.array(ListThreadsResponseItem)
+
+
+/**
+ * @summary Start a thread with a matched lawyer (founder only)
+ */
+export const CreateThreadBody = zod.object({
+  "lawyerId": zod.string(),
+  "matchId": zod.number().nullish()
+})
+
+export const CreateThreadResponse = zod.object({
+  "id": zod.number(),
+  "founderId": zod.string(),
+  "lawyerId": zod.string(),
+  "matchId": zod.number().nullable(),
+  "createdAt": zod.coerce.date(),
+  "counterpart": zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "role": zod.union([zod.enum(['founder', 'lawyer', 'admin']),zod.null()])
+})
+})
+
+
+/**
+ * @summary List messages in a thread
+ */
+export const ListThreadMessagesParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListThreadMessagesResponseItem = zod.object({
+  "id": zod.number(),
+  "threadId": zod.number(),
+  "senderId": zod.string(),
+  "body": zod.string(),
+  "attachmentPath": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+})
+export const ListThreadMessagesResponse = zod.array(ListThreadMessagesResponseItem)
+
+
+/**
+ * @summary Send a message in a thread
+ */
+export const SendThreadMessageParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const SendThreadMessageBody = zod.object({
+  "body": zod.string().min(1),
+  "attachmentPath": zod.string().nullish()
+})
+
+export const SendThreadMessageResponse = zod.object({
+  "id": zod.number(),
+  "threadId": zod.number(),
+  "senderId": zod.string(),
+  "body": zod.string(),
+  "attachmentPath": zod.string().nullable(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Request a presigned URL to upload a file directly to storage
+ */
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string(),
+  "size": zod.number(),
+  "contentType": zod.string()
+})
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string(),
+  "objectPath": zod.string(),
+  "metadata": zod.object({
+  "name": zod.string().optional(),
+  "size": zod.number().optional(),
+  "contentType": zod.string().optional()
+})
+})
+
+
+/**
+ * @summary Platform-wide counts for the admin dashboard
+ */
+export const GetAdminOverviewResponse = zod.object({
+  "totalUsers": zod.number(),
+  "founderCount": zod.number(),
+  "lawyerCount": zod.number(),
+  "pendingLawyerCount": zod.number(),
+  "totalDocuments": zod.number(),
+  "totalMatches": zod.number(),
+  "totalThreads": zod.number()
+})
+
+
+/**
+ * @summary List all users
+ */
+export const ListAdminUsersResponseItem = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.union([zod.enum(['founder', 'lawyer', 'admin']),zod.null()]),
+  "createdAt": zod.coerce.date()
+})
+export const ListAdminUsersResponse = zod.array(ListAdminUsersResponseItem)
+
+
+/**
+ * @summary List lawyer applications, optionally filtered by verification status
+ */
+export const ListAdminLawyersQueryParams = zod.object({
+  "verified": zod.coerce.boolean().optional()
+})
+
+export const ListAdminLawyersResponseItem = zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+export const ListAdminLawyersResponse = zod.array(ListAdminLawyersResponseItem)
+
+
+/**
+ * @summary Approve or reject a lawyer application
+ */
+export const UpdateLawyerVerificationParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const UpdateLawyerVerificationBody = zod.object({
+  "verified": zod.boolean()
+})
+
+export const UpdateLawyerVerificationResponse = zod.object({
+  "userId": zod.string(),
+  "name": zod.string(),
+  "email": zod.string(),
+  "photoUrl": zod.string().nullish(),
+  "state": zod.string(),
+  "practiceAreas": zod.array(zod.enum(['contracts', 'intellectual_property', 'employment', 'corporate_formation', 'compliance', 'disputes', 'real_estate', 'tax', 'other'])),
+  "yearsExperience": zod.number(),
+  "rateMin": zod.number(),
+  "rateMax": zod.number(),
+  "bio": zod.string(),
+  "verified": zod.boolean(),
+  "ratingAvg": zod.number(),
+  "createdAt": zod.coerce.date()
+})
+
+

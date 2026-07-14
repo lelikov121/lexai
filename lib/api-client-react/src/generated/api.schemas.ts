@@ -207,8 +207,185 @@ export interface MatchStatusUpdate {
   status: MatchStatus;
 }
 
+export type DocumentTemplateFieldType = typeof DocumentTemplateFieldType[keyof typeof DocumentTemplateFieldType];
+
+
+export const DocumentTemplateFieldType = {
+  text: 'text',
+  textarea: 'textarea',
+  date: 'date',
+  number: 'number',
+} as const;
+
+export interface DocumentTemplateField {
+  key: string;
+  label: string;
+  type: DocumentTemplateFieldType;
+  required: boolean;
+  /** @nullable */
+  placeholder?: string | null;
+}
+
+export interface DocumentTemplate {
+  id: number;
+  name: string;
+  category: string;
+  description: string;
+  fields: DocumentTemplateField[];
+}
+
+export type DocumentStatus = typeof DocumentStatus[keyof typeof DocumentStatus];
+
+
+export const DocumentStatus = {
+  draft: 'draft',
+  under_review: 'under_review',
+  final: 'final',
+} as const;
+
+export type DocumentFilledFields = {[key: string]: string};
+
+export interface Document {
+  id: number;
+  founderId: string;
+  templateId: number;
+  /** @nullable */
+  lawyerId: string | null;
+  filledFields: DocumentFilledFields;
+  /** @nullable */
+  objectPath: string | null;
+  status: DocumentStatus;
+  /** @nullable */
+  reviewNote: string | null;
+  createdAt: string;
+  updatedAt: string;
+  template: DocumentTemplate;
+  lawyer?: LawyerSummary | null;
+}
+
+export type CreateDocumentInputFilledFields = {[key: string]: string};
+
+export interface CreateDocumentInput {
+  templateId: number;
+  filledFields: CreateDocumentInputFilledFields;
+}
+
+export type UpdateDocumentInputFilledFields = {[key: string]: string};
+
+export interface UpdateDocumentInput {
+  filledFields?: UpdateDocumentInputFilledFields;
+  status?: DocumentStatus;
+  /** @nullable */
+  reviewNote?: string | null;
+}
+
+export interface SubmitForReviewInput {
+  lawyerId: string;
+}
+
+export interface ThreadCounterpart {
+  id: string;
+  name: string;
+  role: UserRole | null;
+}
+
+export interface Thread {
+  id: number;
+  founderId: string;
+  lawyerId: string;
+  /** @nullable */
+  matchId: number | null;
+  createdAt: string;
+  counterpart: ThreadCounterpart;
+}
+
+export interface CreateThreadInput {
+  lawyerId: string;
+  /** @nullable */
+  matchId?: number | null;
+}
+
+export interface Message {
+  id: number;
+  threadId: number;
+  senderId: string;
+  body: string;
+  /** @nullable */
+  attachmentPath: string | null;
+  createdAt: string;
+}
+
+export interface SendMessageInput {
+  /** @minLength 1 */
+  body: string;
+  /** @nullable */
+  attachmentPath?: string | null;
+}
+
+export interface RequestUploadUrlInput {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export type RequestUploadUrlResultMetadata = {
+  name?: string;
+  size?: number;
+  contentType?: string;
+};
+
+export interface RequestUploadUrlResult {
+  uploadURL: string;
+  objectPath: string;
+  metadata: RequestUploadUrlResultMetadata;
+}
+
+export interface AdminOverview {
+  totalUsers: number;
+  founderCount: number;
+  lawyerCount: number;
+  pendingLawyerCount: number;
+  totalDocuments: number;
+  totalMatches: number;
+  totalThreads: number;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  /** @nullable */
+  name: string | null;
+  role: UserRole | null;
+  createdAt: string;
+}
+
+export interface AdminLawyer {
+  userId: string;
+  name: string;
+  email: string;
+  /** @nullable */
+  photoUrl?: string | null;
+  state: string;
+  practiceAreas: PracticeArea[];
+  yearsExperience: number;
+  rateMin: number;
+  rateMax: number;
+  bio: string;
+  verified: boolean;
+  ratingAvg: number;
+  createdAt: string;
+}
+
+export interface VerifyLawyerInput {
+  verified: boolean;
+}
+
 export type ListLawyersParams = {
 practiceArea?: PracticeArea;
 search?: string;
+};
+
+export type ListAdminLawyersParams = {
+verified?: boolean;
 };
 

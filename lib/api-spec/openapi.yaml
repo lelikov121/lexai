@@ -18,6 +18,14 @@ tags:
     description: AI legal intake assistant
   - name: matches
     description: Founder-lawyer matching engine
+  - name: documents
+    description: Document template library and generated document lifecycle
+  - name: threads
+    description: In-app messaging between matched founders and lawyers
+  - name: storage
+    description: File storage for generated documents and message attachments
+  - name: admin
+    description: Admin moderation and platform overview
 paths:
   /healthz:
     get:
@@ -315,6 +323,362 @@ paths:
                 $ref: "#/components/schemas/Match"
         "404":
           description: Match not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /documents/templates:
+    get:
+      operationId: listDocumentTemplates
+      tags: [documents]
+      summary: List available document templates
+      responses:
+        "200":
+          description: List of templates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DocumentTemplate"
+
+  /documents/templates/{id}:
+    get:
+      operationId: getDocumentTemplate
+      tags: [documents]
+      summary: Get a single document template
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Template detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentTemplate"
+        "404":
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /documents:
+    get:
+      operationId: listDocuments
+      tags: [documents]
+      summary: List documents visible to the current user (own for founders, assigned for lawyers)
+      responses:
+        "200":
+          description: List of documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Document"
+    post:
+      operationId: createDocument
+      tags: [documents]
+      summary: Generate a document from a template and merge fields (founder only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDocumentInput"
+      responses:
+        "201":
+          description: Created document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "404":
+          description: Template not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /documents/{id}:
+    get:
+      operationId: getDocument
+      tags: [documents]
+      summary: Get a single document
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Document detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "404":
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    patch:
+      operationId: updateDocument
+      tags: [documents]
+      summary: Edit merge fields (founder) or review/approve (assigned lawyer)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDocumentInput"
+      responses:
+        "200":
+          description: Updated document
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "404":
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /documents/{id}/submit-for-review:
+    post:
+      operationId: submitDocumentForReview
+      tags: [documents]
+      summary: Assign a draft document to a matched lawyer for review
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitForReviewInput"
+      responses:
+        "200":
+          description: Document now under review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Document"
+        "404":
+          description: Document or accepted match not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /threads:
+    get:
+      operationId: listThreads
+      tags: [threads]
+      summary: List the current user's message threads
+      responses:
+        "200":
+          description: List of threads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Thread"
+    post:
+      operationId: createThread
+      tags: [threads]
+      summary: Start a thread with a matched lawyer (founder only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateThreadInput"
+      responses:
+        "201":
+          description: Created (or existing) thread
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Thread"
+        "404":
+          description: Accepted match not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /threads/{id}/messages:
+    get:
+      operationId: listThreadMessages
+      tags: [threads]
+      summary: List messages in a thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+        "404":
+          description: Thread not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+    post:
+      operationId: sendThreadMessage
+      tags: [threads]
+      summary: Send a message in a thread
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageInput"
+      responses:
+        "201":
+          description: Created message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+        "404":
+          description: Thread not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned URL to upload a file directly to storage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlInput"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestUploadUrlResult"
+
+  /admin/overview:
+    get:
+      operationId: getAdminOverview
+      tags: [admin]
+      summary: Platform-wide counts for the admin dashboard
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminOverview"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+
+  /admin/lawyers:
+    get:
+      operationId: listAdminLawyers
+      tags: [admin]
+      summary: List lawyer applications, optionally filtered by verification status
+      parameters:
+        - name: verified
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of lawyer applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminLawyer"
+
+  /admin/lawyers/{userId}/verification:
+    patch:
+      operationId: updateLawyerVerification
+      tags: [admin]
+      summary: Approve or reject a lawyer application
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyLawyerInput"
+      responses:
+        "200":
+          description: Updated lawyer application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLawyer"
+        "404":
+          description: Lawyer not found
           content:
             application/json:
               schema:
@@ -637,3 +1001,313 @@ components:
       properties:
         status:
           $ref: "#/components/schemas/MatchStatus"
+
+    DocumentTemplateFieldType:
+      type: string
+      enum: [text, textarea, date, number]
+
+    DocumentTemplateField:
+      type: object
+      required: [key, label, type, required]
+      properties:
+        key:
+          type: string
+        label:
+          type: string
+        type:
+          $ref: "#/components/schemas/DocumentTemplateFieldType"
+        required:
+          type: boolean
+        placeholder:
+          type: ["string", "null"]
+
+    DocumentTemplate:
+      type: object
+      required: [id, name, category, description, fields]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: "#/components/schemas/DocumentTemplateField"
+
+    DocumentStatus:
+      type: string
+      enum: [draft, under_review, final]
+
+    Document:
+      type: object
+      required:
+        - id
+        - founderId
+        - templateId
+        - lawyerId
+        - filledFields
+        - objectPath
+        - status
+        - reviewNote
+        - createdAt
+        - updatedAt
+        - template
+      properties:
+        id:
+          type: integer
+        founderId:
+          type: string
+        templateId:
+          type: integer
+        lawyerId:
+          type: ["string", "null"]
+        filledFields:
+          type: object
+          additionalProperties:
+            type: string
+        objectPath:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/DocumentStatus"
+        reviewNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        template:
+          $ref: "#/components/schemas/DocumentTemplate"
+        lawyer:
+          oneOf:
+            - $ref: "#/components/schemas/LawyerSummary"
+            - type: "null"
+
+    CreateDocumentInput:
+      type: object
+      required: [templateId, filledFields]
+      properties:
+        templateId:
+          type: integer
+        filledFields:
+          type: object
+          additionalProperties:
+            type: string
+
+    UpdateDocumentInput:
+      type: object
+      properties:
+        filledFields:
+          type: object
+          additionalProperties:
+            type: string
+        status:
+          $ref: "#/components/schemas/DocumentStatus"
+        reviewNote:
+          type: ["string", "null"]
+
+    SubmitForReviewInput:
+      type: object
+      required: [lawyerId]
+      properties:
+        lawyerId:
+          type: string
+
+    ThreadCounterpart:
+      type: object
+      required: [id, name, role]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          oneOf:
+            - $ref: "#/components/schemas/UserRole"
+            - type: "null"
+
+    Thread:
+      type: object
+      required: [id, founderId, lawyerId, matchId, createdAt, counterpart]
+      properties:
+        id:
+          type: integer
+        founderId:
+          type: string
+        lawyerId:
+          type: string
+        matchId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        counterpart:
+          $ref: "#/components/schemas/ThreadCounterpart"
+
+    CreateThreadInput:
+      type: object
+      required: [lawyerId]
+      properties:
+        lawyerId:
+          type: string
+        matchId:
+          type: ["integer", "null"]
+
+    Message:
+      type: object
+      required: [id, threadId, senderId, body, attachmentPath, createdAt]
+      properties:
+        id:
+          type: integer
+        threadId:
+          type: integer
+        senderId:
+          type: string
+        body:
+          type: string
+        attachmentPath:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    SendMessageInput:
+      type: object
+      required: [body]
+      properties:
+        body:
+          type: string
+          minLength: 1
+        attachmentPath:
+          type: ["string", "null"]
+
+    RequestUploadUrlInput:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+        size:
+          type: number
+        contentType:
+          type: string
+
+    RequestUploadUrlResult:
+      type: object
+      required: [uploadURL, objectPath, metadata]
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          type: object
+          properties:
+            name:
+              type: string
+            size:
+              type: number
+            contentType:
+              type: string
+
+    AdminOverview:
+      type: object
+      required:
+        - totalUsers
+        - founderCount
+        - lawyerCount
+        - pendingLawyerCount
+        - totalDocuments
+        - totalMatches
+        - totalThreads
+      properties:
+        totalUsers:
+          type: integer
+        founderCount:
+          type: integer
+        lawyerCount:
+          type: integer
+        pendingLawyerCount:
+          type: integer
+        totalDocuments:
+          type: integer
+        totalMatches:
+          type: integer
+        totalThreads:
+          type: integer
+
+    AdminUser:
+      type: object
+      required: [id, email, name, role, createdAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: ["string", "null"]
+        role:
+          oneOf:
+            - $ref: "#/components/schemas/UserRole"
+            - type: "null"
+        createdAt:
+          type: string
+          format: date-time
+
+    AdminLawyer:
+      type: object
+      required:
+        - userId
+        - name
+        - email
+        - state
+        - practiceAreas
+        - yearsExperience
+        - rateMin
+        - rateMax
+        - bio
+        - verified
+        - ratingAvg
+        - createdAt
+      properties:
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        state:
+          type: string
+        practiceAreas:
+          type: array
+          items:
+            $ref: "#/components/schemas/PracticeArea"
+        yearsExperience:
+          type: integer
+        rateMin:
+          type: number
+        rateMax:
+          type: number
+        bio:
+          type: string
+        verified:
+          type: boolean
+        ratingAvg:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    VerifyLawyerInput:
+      type: object
+      required: [verified]
+      properties:
+        verified:
+          type: boolean

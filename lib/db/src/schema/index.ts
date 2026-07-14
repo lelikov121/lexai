@@ -22,3 +22,7 @@ export * from "./founderProfiles";
 export * from "./lawyerProfiles";
 export * from "./intake";
 export * from "./matches";
+export * from "./documentTemplates";
+export * from "./documents";
+export * from "./threads";
+export * from "./messages";

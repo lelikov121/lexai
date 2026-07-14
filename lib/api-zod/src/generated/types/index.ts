@@ -6,7 +6,19 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './adminLawyer';
+export * from './adminOverview';
+export * from './adminUser';
+export * from './createDocumentInput';
+export * from './createDocumentInputFilledFields';
+export * from './createThreadInput';
 export * from './currentUser';
+export * from './document';
+export * from './documentFilledFields';
+export * from './documentStatus';
+export * from './documentTemplate';
+export * from './documentTemplateField';
+export * from './documentTemplateFieldType';
 export * from './error';
 export * from './founderProfile';
 export * from './founderProfileInput';
@@ -20,12 +32,24 @@ export * from './intakeMessageRole';
 export * from './lawyerProfileInput';
 export * from './lawyerProfileUpdate';
 export * from './lawyerSummary';
+export * from './listAdminLawyersParams';
 export * from './listLawyersParams';
 export * from './match';
 export * from './matchGenerateInput';
 export * from './matchStatus';
 export * from './matchStatusUpdate';
+export * from './message';
 export * from './onboardInput';
 export * from './practiceArea';
+export * from './requestUploadUrlInput';
+export * from './requestUploadUrlResult';
+export * from './requestUploadUrlResultMetadata';
 export * from './riskLevel';
+export * from './sendMessageInput';
+export * from './submitForReviewInput';
+export * from './thread';
+export * from './threadCounterpart';
+export * from './updateDocumentInput';
+export * from './updateDocumentInputFilledFields';
 export * from './userRole';
+export * from './verifyLawyerInput';
