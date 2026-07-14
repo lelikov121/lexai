@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "LexAI"
+version = "1.0.0"
+id = "artifacts/lexai"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25802
+
+[services.development]
+run = "pnpm --filter @workspace/lexai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lexai", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lexai/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25802"
+BASE_PATH = "/"
